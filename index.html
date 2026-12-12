@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Listen to original and reconstructed dysarthric speech in the FixVoice research demo.">
+<title>FixVoice | Speech Reconstruction Demo</title>
+<style>
+:root{color-scheme:light;--paper:#f3f7f5;--ink:#102721;--muted:#4f625b;--border:#d5e0db;--deep:#102b24;--mint:#bcf5d8;--green:#206149;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif;font-size:16px;line-height:1.55}button,a,select{-webkit-tap-highlight-color:transparent}a{color:inherit}button,select{font:inherit}button,select,summary{cursor:pointer}button:disabled{cursor:default;opacity:.52}:focus-visible{outline:3px solid #318c67;outline-offset:4px}.shell{width:min(1160px,calc(100% - 64px));margin-inline:auto}
+.top{background:#0c211b;color:#f4fff9;border-bottom:1px solid #ffffff24}.top .shell{height:66px;display:flex;align-items:center;justify-content:space-between;gap:22px}.brand{display:inline-flex;align-items:center;gap:9px;font-size:21px;font-weight:780;letter-spacing:-.7px;text-decoration:none}.mark,.bars{display:inline-flex;align-items:center;justify-content:center;gap:3px}.mark{width:33px;height:33px;background:var(--mint);border-radius:9px;color:var(--deep)}.mark i{width:2px;height:var(--h);background:currentColor;border-radius:4px}.nav{display:flex;align-items:center;gap:30px;font-size:14px;color:#d9ebe2}.nav a{text-decoration:none}.nav a:hover{text-decoration:underline}
+.hero{background:var(--deep);color:#f6fff9;overflow:hidden}.hero .shell{min-height:430px;padding-block:67px 72px;display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:36px}.eyebrow{color:#a2e4c3;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem;margin:0 0 12px}.hero h1{font-size:clamp(3.15rem,6.6vw,6.25rem);line-height:.95;letter-spacing:-.078em;margin:0 0 20px}.hero .tagline{font-size:clamp(1.35rem,2.65vw,2.25rem);line-height:1.1;letter-spacing:-.035em;margin:0 0 15px;max-width:550px;font-weight:630}.hero .intro{color:#c2d9cd;max-width:470px;margin:0 0 28px}.cta{background:var(--mint);color:#112d23;font-weight:750;border:0;border-radius:9px;padding:12px 17px;text-decoration:none;display:inline-flex;gap:9px;align-items:center}.cta:hover{background:#dbffeb}.tri{width:0;height:0;border:6px solid transparent;border-left:9px solid currentColor;border-right:0;display:inline-block}
+.hero-visual{position:relative;display:grid;align-items:center;min-height:285px;background:radial-gradient(ellipse at center,#2a654b44,transparent 72%),repeating-linear-gradient(90deg,transparent 0,transparent 25px,#b8ffdb16 26px,#b8ffdb16 27px),repeating-linear-gradient(0deg,transparent 0,transparent 25px,#b8ffdb16 26px,#b8ffdb16 27px);border-radius:12px;mask-image:linear-gradient(90deg,transparent,#000 13%,#000 89%,transparent)}.hero-visual .bars{gap:clamp(2px,.48vw,6px);height:210px}.hero-visual .bars i{display:block;width:3px;height:var(--h);max-height:100%;border-radius:9px;background:#aaf5ce;opacity:var(--opacity);box-shadow:0 0 14px #a9f6ce65}
+.section{padding-block:65px}.heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:24px}h2{font-size:clamp(1.85rem,4vw,3.05rem);line-height:1.08;letter-spacing:-.06em;margin:0 0 9px}.heading p,.description{color:var(--muted);margin:0;max-width:62ch}.tabs{display:flex;gap:5px;flex-wrap:wrap;padding:5px;background:#e5ede8;width:fit-content;border-radius:12px;margin-bottom:16px}.tabs button{background:transparent;border:0;color:#38524a;font-size:.9rem;font-weight:700;padding:10px 15px;border-radius:8px}.tabs button[aria-selected=true]{background:white;color:var(--ink);box-shadow:0 1px 3px #102b2422}.tabs button:hover{color:var(--ink)}
+.workspace{background:var(--white);border:1px solid var(--border);border-radius:18px;display:grid;grid-template-columns:minmax(245px,.86fr) minmax(0,2fr);overflow:hidden;box-shadow:0 14px 40px #143e2610}.samples{padding:20px 16px;background:#fafcfb;border-right:1px solid var(--border)}.field{display:flex;flex-direction:column;gap:6px;font-size:.875rem;font-weight:750;margin:0 0 16px}.field select{background:white;color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:9px 11px;width:100%;font-size:.9rem}.list{display:grid;gap:6px}.list button{border:1px solid transparent;background:transparent;text-align:left;padding:10px 11px;border-radius:8px;color:var(--ink);line-height:1.35;font-size:.9rem;overflow-wrap:anywhere}.list button:hover{background:#eaf3ed}.list button[aria-pressed=true]{background:#e3f3e9;border-color:#bddacb;font-weight:700}.empty,.hint{color:var(--muted);font-size:.875rem;margin:0}
+.playback{padding:26px 30px;min-width:0}.meta{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--green);font-weight:780;margin:0 0 13px}.transcript{font-size:clamp(1.26rem,2.6vw,2.08rem);font-weight:724;letter-spacing:-.04em;line-height:1.18;margin:0 0 21px;overflow-wrap:anywhere}.tracks{display:grid;gap:9px}.track{display:grid;grid-template-columns:46px minmax(115px,.6fr) minmax(95px,1.4fr) auto;align-items:center;gap:12px;padding:12px;background:#f1f5f3;border:1px solid #e1ebe6;border-radius:11px}.track:nth-child(2){background:#eaf6ef;border-color:#d2eadb}.track:nth-child(n+3){background:#f1f5f3;border-color:#e1ebe6}.track-title{font-size:.92rem;font-weight:760;line-height:1.25}.track small{display:block;color:var(--muted);font-size:.75rem}.play{width:42px;height:42px;display:grid;place-items:center;border:0;border-radius:50%;background:white;color:var(--ink)}.track:nth-child(2) .play{background:var(--deep);color:white}.play.is-playing .tri{width:10px;height:12px;border:0;border-inline:3px solid currentColor}.seek{width:100%;margin:0;accent-color:#27684e;cursor:pointer}.time{font-variant-numeric:tabular-nums;color:#405950;font-size:.8rem}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}.subbutton{background:#fff;border:1px solid #b6cbc0;border-radius:8px;color:var(--ink);font-weight:700;padding:8px 12px;font-size:.875rem}.subbutton:hover:enabled{background:#eef8f2}.status{min-height:20px;font-size:.8rem;margin:8px 0 0;color:var(--muted)}.dataset-note{margin-top:13px;font-size:.875rem;color:var(--muted)}
+.methods{background:#e6efea;border-block:1px solid var(--border)}.steps{list-style:none;margin:23px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.steps li{border-top:2px solid #629781;padding:16px 10px 0 0}.steps h3{font-size:1.17rem;letter-spacing:-.025em;margin:0 0 7px}.steps p{margin:0;color:#465c51}.data{display:grid;grid-template-columns:.85fr 1.15fr;gap:45px;align-items:start}.data h3{margin:0 0 7px;letter-spacing:-.03em}.data p{margin:0 0 12px;color:var(--muted)}.data .aside{padding:22px 24px;background:white;border:1px solid var(--border);border-radius:13px}.data .aside p:last-child{margin-bottom:0}.data .subbutton{display:inline-block;text-decoration:none}.footer{background:var(--deep);color:#dbece3}.footer .shell{display:flex;justify-content:space-between;gap:20px;align-items:center;min-height:82px}.footer p{margin:0;font-size:.88rem}
+@media(max-width:850px){.hero .shell{gap:18px}.playback{padding:22px}.track{grid-template-columns:38px 1fr auto;gap:8px}.play{width:36px;height:36px}.seek{grid-column:2/4;grid-row:2}.time{grid-column:3;grid-row:1}}
+@media(max-width:650px){.shell{width:calc(100% - 32px)}.nav{gap:14px}.hero .shell{display:block;min-height:0;padding-block:45px 30px}.hero-visual{min-height:110px;margin-top:25px}.hero-visual .bars{height:105px}.section{padding-block:43px}.workspace,.data{grid-template-columns:1fr}.samples{border-right:0;border-bottom:1px solid var(--border)}.list{max-height:154px;overflow:auto}.tabs{width:100%}.tabs button{flex:1 0 auto;font-size:.82rem;padding:8px}.steps{grid-template-columns:1fr}.data{gap:20px}.footer .shell{align-items:start;flex-direction:column;justify-content:center;gap:3px;padding-block:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.import{padding:13px 16px;border-radius:11px;background:#eaf2ed;border:1px solid #d4e5da;margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.import label{font-weight:730}.import input{max-width:100%;font-size:.875rem}.import input::file-selector-button{border:1px solid #b6cbc0;border-radius:7px;padding:7px 10px;background:white;color:var(--ink);font:inherit;cursor:pointer}.import p{margin:0;color:var(--muted);font-size:.85rem;flex-basis:100%}.import p:empty{display:none}[hidden]{display:none!important}
+</style>
+</head>
+<body id="top">
+<header class="top"><div class="shell">
+  <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i style="--h:8px"></i><i style="--h:15px"></i><i style="--h:21px"></i><i style="--h:13px"></i><i style="--h:7px"></i></span>FixVoice</a>
+  <nav class="nav" aria-label="Site"><a href="#demo">Listen</a><a href="#method">Method</a><a href="#data">Dataset</a></nav>
+</div></header>
+<main>
+<section class="hero" aria-labelledby="title"><div class="shell">
+  <div><p class="eyebrow">Speech reconstruction research</p><h1 id="title">FixVoice</h1><p class="tagline">Generative dysarthric speech reconstruction</p><p class="intro">Hear how hierarchical token prediction restores articulation and refines acoustic detail while aiming to preserve the speaker’s voice.</p><a class="cta" href="#demo"><span class="tri" aria-hidden="true"></span>Listen to examples</a></div>
+  <div class="hero-visual" aria-hidden="true"><div id="hero-wave" class="bars"></div></div>
+</div></section>
+<section class="section shell" id="demo" aria-labelledby="demo-title">
+  <div class="heading"><div><h2 id="demo-title">Listen and compare</h2><p class="description">Select a dataset, speaker and utterance to compare the input with the FixVoice reconstruction.</p></div></div>
+  <div class="import"><label for="pptx">Load audio from PowerPoint</label><input type="file" id="pptx" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" aria-describedby="import-help"><p id="import-help">Choose AAAI-FixVoice-Demo.pptx. The audio is read on this device.</p><p id="import-status" role="status"></p></div>
+  <div class="tabs" role="tablist" aria-label="Audio datasets" id="tabs"></div>
+  <div class="workspace" role="tabpanel" id="demo-panel">
+    <aside class="samples"><label class="field"><span id="selector-label">Speaker</span><select id="speaker"></select></label><div class="list" id="samples" aria-label="Utterances"></div></aside>
+    <article class="playback"><p class="meta" id="sample-meta"></p><h3 class="transcript" id="transcript"></h3><p class="hint" id="prompt" hidden></p><div class="tracks" id="tracks"></div><div class="controls"><button class="subbutton" id="compare" type="button">Play input, then FixVoice</button></div><p class="status" id="status" role="status"></p><p class="dataset-note" id="dataset-note"></p></article>
+  </div>
+</section>
+<section class="section methods" id="method" aria-labelledby="method-title"><div class="shell">
+  <h2 id="method-title">How FixVoice works</h2><p class="description">FixVoice predicts speech tokens directly from acoustic features. The reconstruction process does not require an intermediate transcript.</p>
+  <ol class="steps"><li><h3>Extract speech features</h3><p>A Whisper encoder represents the dysarthric input. A speaker encoder extracts a separate voice embedding.</p></li><li><h3>Restore articulation</h3><p>The semantic reconstruction model predicts coarse speech tokens from the input features.</p></li><li><h3>Refine and reconstruct</h3><p>The acoustic model predicts fine-grained tokens. A de-tokenizer uses the acoustic tokens and speaker embedding to generate the waveform.</p></li></ol>
+</div></section>
+<section class="section shell data" id="data" aria-labelledby="data-title">
+  <div><h2 id="data-title">Building LibriTTS-D</h2><p>CosyVoice2 takes a TORGO speech prompt and the text of a LibriTTS utterance. The synthesized speech shares the original LibriTTS text and reflects the dysarthric speech characteristics of the prompt.</p><a id="tts-link" class="subbutton" href="#demo" hidden>Compare TTS examples</a></div>
+  <div class="aside"><h3>From synthetic to real recordings</h3><p>Training progresses from artificially distorted speech to synthetic dysarthric speech from LibriTTS-D, then to real TORGO recordings.</p><p>FV-Eval uses short synthetic sentences from the LibriTTS-D test split. TORGO provides real recordings for the word comparisons and qualitative sentence examples.</p></div>
+</section>
+</main>
+<footer class="footer"><div class="shell"><a class="brand" href="#top">FixVoice</a><p>Hierarchical Token Prediction · Research Demo</p></div></footer>
+<template id="track-template"><div class="track"><button class="play" type="button"><span class="tri" aria-hidden="true"></span></button><div><div class="track-title"></div><small></small></div><input class="seek" type="range" value="0" min="0" max="1" step=".01"><span class="time">0:00</span><audio preload="none"></audio></div></template>
+<script id="demo-data" type="application/json">[{"id": "words", "label": "TORGO words", "source": "Real TORGO recording", "note": "Isolated word examples from four speakers with different levels of dysarthria.", "groups": [{"label": "M01 · Severe", "samples": [{"text": "Fair", "slide": 11}, {"text": "Yes", "slide": 11}, {"text": "One", "slide": 11}, {"text": "Range", "slide": 11}, {"text": "Droop", "slide": 11}, {"text": "Eight", "slide": 11}]}, {"label": "M05 · Moderate–severe", "samples": [{"text": "Feet", "slide": 11}, {"text": "Beat", "slide": 11}, {"text": "Yes", "slide": 11}, {"text": "Bad", "slide": 11}, {"text": "Mush", "slide": 11}, {"text": "Down", "slide": 11}]}, {"label": "F03 · Moderate", "samples": [{"text": "Corn", "slide": 11}, {"text": "Delta", "slide": 11}, {"text": "Four", "slide": 11}, {"text": "One", "slide": 11}, {"text": "Spit", "slide": 11}, {"text": "Ride", "slide": 11}]}, {"label": "F04 · Mild", "samples": [{"text": "Single", "slide": 11}, {"text": "Area", "slide": 11}, {"text": "Three", "slide": 11}, {"text": "Trouble", "slide": 11}, {"text": "Rate", "slide": 11}, {"text": "Range", "slide": 11}]}]}, {"id": "fv", "label": "FV-Eval sentences", "source": "Synthetic LibriTTS-D input", "note": "FV-Eval contains 50 short sentences per speaker across eight speakers. This demo presents examples from four.", "groups": [{"label": "M01 · Severe", "samples": [{"text": "Could he rise from beneath it, he would not know the country under which he has been asleep.", "slide": 13}, {"text": "Coming in to have a short time.", "slide": 13}, {"text": "But what fresh evidence could you have got?", "slide": 13}]}, {"label": "M05 · Moderate–severe", "samples": [{"text": "Not a leaf was left unturned.", "slide": 13}, {"text": "Surely there is another auto.", "slide": 13}, {"text": "On the palm were three little pyramids of black, doughy clay.", "slide": 13}]}, {"label": "F03 · Moderate", "samples": [{"text": "Holmes gave an enigmatic smile.", "slide": 14}, {"text": "We were at the machine works, goerck street.", "slide": 14}, {"text": "“For sheer terror?” I remember asking.", "slide": 14}]}, {"label": "F04 · Mild", "samples": [{"text": "“I will show you what a good job i did,” and she went to a tall cupboard and threw open the doors.", "slide": 14}, {"text": "I don't care who you are.", "slide": 14}, {"text": "It had been stepped on and flattened.", "slide": 14}]}]}, {"id": "sentences", "label": "TORGO sentences", "source": "Real TORGO recording", "note": "These sentence recordings provide a qualitative comparison on real dysarthric speech.", "groups": [{"label": "M01 · Severe", "samples": [{"text": "The quick brown fox jumps over the lazy dog.", "slide": 16}, {"text": "Are your grades higher or lower than Nancy’s?", "slide": 16}, {"text": "You wished to know all about my grandfather.", "slide": 16}]}, {"label": "M05 · Moderate–severe", "samples": [{"text": "I expect we'll bounce back this week.", "slide": 16}, {"text": "If you are losing water, replace it immediately.", "slide": 16}, {"text": "She wrapped the package hastily.", "slide": 16}]}, {"label": "F03 · Moderate", "samples": [{"text": "There was only one decision to be made.", "slide": 17}, {"text": "There is a treehouse up above.", "slide": 17}, {"text": "Nothing has been done yet to take advantage of the enabling legislation.", "slide": 17}]}, {"label": "F04 · Mild", "samples": [{"text": "The job provides many benefits.", "slide": 17}, {"text": "The hotel owner shrugged.", "slide": 17}, {"text": "Please open the window quickly.", "slide": 17}]}]}, {"id": "tts", "label": "TTS comparison", "source": "LibriTTS-D construction", "note": "Listen to each TORGO prompt and compare the three zero-shot TTS outputs for the target sentence.", "groups": [{"label": "F01", "samples": [{"text": "Maybe they were out of boys of the brand you wanted.", "slide": 8, "prompt": "She had your dark suit in greasy wash water all year."}, {"text": "I am sure I do not care about the bread.", "slide": 9, "prompt": "The quick brown fox jumps over the lazy dog."}]}, {"label": "M01", "samples": [{"text": "Maybe they were out of boys of the brand you wanted.", "slide": 8, "prompt": "She had your dark suit in greasy wash water all year."}, {"text": "I am sure I do not care about the bread.", "slide": 9, "prompt": "The quick brown fox jumps over the lazy dog."}]}, {"label": "M02", "samples": [{"text": "Maybe they were out of boys of the brand you wanted.", "slide": 8, "prompt": "She had your dark suit in greasy wash water all year."}, {"text": "I am sure I do not care about the bread.", "slide": 9, "prompt": "The quick brown fox jumps over the lazy dog."}]}, {"label": "M04", "samples": [{"text": "Maybe they were out of boys of the brand you wanted.", "slide": 8, "prompt": "She had your dark suit in greasy wash water all year."}, {"text": "I am sure I do not care about the bread.", "slide": 9, "prompt": "The quick brown fox jumps over the lazy dog."}]}, {"label": "M05", "samples": [{"text": "Maybe they were out of boys of the brand you wanted.", "slide": 8, "prompt": "She had your dark suit in greasy wash water all year."}, {"text": "I am sure I do not care about the bread.", "slide": 9, "prompt": "The quick brown fox jumps over the lazy dog."}]}, {"label": "F03", "samples": [{"text": "Maybe they were out of boys of the brand you wanted.", "slide": 8, "prompt": "She had your dark suit in greasy wash water all year."}, {"text": "I am sure I do not care about the bread.", "slide": 9, "prompt": "The quick brown fox jumps over the lazy dog."}]}, {"label": "F04", "samples": [{"text": "Maybe they were out of boys of the brand you wanted.", "slide": 8, "prompt": "She had your dark suit in greasy wash water all year."}, {"text": "I am sure I do not care about the bread.", "slide": 9, "prompt": "The quick brown fox jumps over the lazy dog."}]}, {"label": "M03", "samples": [{"text": "Maybe they were out of boys of the brand you wanted.", "slide": 8, "prompt": "She had your dark suit in greasy wash water all year."}, {"text": "I am sure I do not care about the bread.", "slide": 9, "prompt": "The quick brown fox jumps over the lazy dog."}]}]}]</script>
+<script>
+const datasets = JSON.parse(document.getElementById('demo-data').textContent);
+const element = id => document.getElementById(id);
+const tabs = element('tabs');
+const speaker = element('speaker');
+const samples = element('samples');
+const tracks = element('tracks');
+const compare = element('compare');
+const status = element('status');
+let datasetIndex = 0;
+let sampleIndex = 0;
+let playing = [];
+let compareRun = false;
+
+for (let index = 0; index < 65; index++) {
+  const distance = (index - 32) / 32;
+  const shape = Math.exp(-4.3 * distance * distance);
+  const ripple = Math.abs(Math.sin(index * .57) * Math.cos(index * .19) + .35 * Math.sin(index * 1.73));
+  const bar = document.createElement('i');
+  bar.style.setProperty('--h', (5 + 87 * shape * ripple) + '%');
+  bar.style.setProperty('--opacity', .36 + .55 * shape);
+  element('hero-wave').append(bar);
+}
+
+function resetPlayback() {
+  compareRun = false;
+  compare.textContent = 'Play input, then FixVoice';
+  for (const item of playing) {
+    item.audio.pause();
+    if (item.audio.readyState) item.audio.currentTime = 0;
+  }
+}
+
+function timeLabel(seconds) {
+  const whole = Math.floor(seconds || 0);
+  return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
+}
+
+function play(item, restart = false) {
+  for (const other of playing) if (other !== item) other.audio.pause();
+  if (restart && item.audio.readyState) item.audio.currentTime = 0;
+  status.textContent = '';
+  item.audio.play().catch(error => {
+    if (!playing.includes(item) || error.name === 'AbortError') return;
+    resetPlayback();
+    status.textContent = 'Playback could not start. Select a play button to try again.';
+  });
+}
+
+function showSample() {
+  resetPlayback();
+  playing = [];
+  tracks.replaceChildren();
+  status.textContent = '';
+  const dataset = datasets[datasetIndex];
+  const group = dataset.groups[Number(speaker.value)];
+  const sample = group.samples[sampleIndex];
+  element('sample-meta').textContent = [dataset.source, group.label].join(' · ');
+  element('transcript').textContent = sample.text;
+  element('prompt').textContent = sample.prompt ? 'TORGO prompt text · ' + sample.prompt : '';
+  element('prompt').hidden = !sample.prompt;
+  element('dataset-note').textContent = dataset.note;
+  samples.querySelectorAll('button').forEach((button, index) => button.setAttribute('aria-pressed', index === sampleIndex));
+  compare.hidden = dataset.id === 'tts';
+  compare.disabled = sample.tracks?.length !== 2;
+  if (!sample.tracks?.length) {
+    const unavailable = document.createElement('p');
+    unavailable.className = 'hint';
+    unavailable.textContent = importedUrls.length ? 'Audio could not be matched for this example.' : 'Load the demo PowerPoint to play this example.';
+    tracks.append(unavailable);
+    return;
+  }
+  for (const track of sample.tracks) {
+    const row = element('track-template').content.firstElementChild.cloneNode(true);
+    const audio = row.querySelector('audio');
+    const button = row.querySelector('button');
+    const seek = row.querySelector('input');
+    const time = row.querySelector('.time');
+    const item = {audio, button};
+    playing.push(item);
+    row.querySelector('.track-title').textContent = track.name;
+    row.querySelector('small').textContent = track.detail;
+    const update = () => {
+      const active = !audio.paused && !audio.ended;
+      button.classList.toggle('is-playing', active);
+      button.setAttribute('aria-label', (active ? 'Pause ' : 'Play ') + track.name);
+      const duration = Number.isFinite(audio.duration) ? audio.duration : track.duration;
+      seek.disabled = !audio.readyState || !duration;
+      seek.max = duration || 1;
+      seek.value = audio.currentTime || 0;
+      time.textContent = duration ? timeLabel(audio.currentTime) + ' / ' + timeLabel(duration) : timeLabel(audio.currentTime);
+    };
+    seek.setAttribute('aria-label', 'Seek in ' + track.name);
+    seek.addEventListener('input', () => { audio.currentTime = Number(seek.value); });
+    button.addEventListener('click', () => {
+      compareRun = false;
+      compare.textContent = 'Play input, then FixVoice';
+      if (audio.paused) play(item);
+      else audio.pause();
+    });
+    for (const event of ['loadedmetadata', 'timeupdate', 'play', 'pause']) audio.addEventListener(event, update);
+    audio.addEventListener('ended', () => {
+      update();
+      if (!compareRun || !playing.includes(item)) return;
+      if (item === playing[0]) play(playing[1], true);
+      else {
+        compareRun = false;
+        compare.textContent = 'Play input, then FixVoice';
+        status.textContent = 'Comparison complete.';
+      }
+    });
+    audio.addEventListener('error', () => {
+      if (!playing.includes(item)) return;
+      resetPlayback();
+      status.textContent = track.name + ' could not be loaded.';
+    });
+    audio.src = track.src;
+    tracks.append(row);
+    update();
+  }
+}
+
+function showGroup() {
+  sampleIndex = 0;
+  samples.replaceChildren();
+  datasets[datasetIndex].groups[Number(speaker.value)].samples.forEach((sample, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = sample.text;
+    button.addEventListener('click', () => { sampleIndex = index; showSample(); });
+    samples.append(button);
+  });
+  showSample();
+}
+
+function selectDataset(index, focus = false) {
+  datasetIndex = index;
+  const dataset = datasets[index];
+  element('selector-label').textContent = dataset.id === 'tts' ? 'Prompt and speaker' : 'Speaker';
+  [...tabs.children].forEach((tab, position) => {
+    tab.setAttribute('aria-selected', position === index);
+    tab.tabIndex = position === index ? 0 : -1;
+  });
+  element('demo-panel').setAttribute('aria-labelledby', 'dataset-' + index);
+  if (focus) tabs.children[index].focus();
+  speaker.replaceChildren(...dataset.groups.map((group, position) => new Option(group.label, position)));
+  showGroup();
+}
+
+datasets.forEach((dataset, index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.role = 'tab';
+  button.id = 'dataset-' + index;
+  button.setAttribute('aria-controls', 'demo-panel');
+  button.textContent = dataset.label;
+  button.addEventListener('click', () => selectDataset(index));
+  tabs.append(button);
+});
+tabs.addEventListener('keydown', event => {
+  const count = datasets.length;
+  const next = {ArrowLeft: (datasetIndex + count - 1) % count, ArrowRight: (datasetIndex + 1) % count, Home: 0, End: count - 1}[event.key];
+  if (next !== undefined) { event.preventDefault(); selectDataset(next, true); }
+});
+speaker.addEventListener('change', showGroup);
+compare.addEventListener('click', () => {
+  const wasPlaying = compareRun;
+  resetPlayback();
+  if (wasPlaying) { status.textContent = 'Comparison stopped.'; return; }
+  compareRun = true;
+  compare.textContent = 'Stop comparison';
+  play(playing[0], true);
+});
+const ttsIndex = datasets.findIndex(dataset => dataset.id === 'tts');
+if (ttsIndex !== -1) {
+  const link = element('tts-link');
+  link.hidden = false;
+  link.addEventListener('click', () => selectDataset(ttsIndex, true));
+}
+const input = element('pptx');
+const importStatus = element('import-status');
+const relationNamespace = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const verifiedDeckHash = "287f46dc62f47bfefd0a9a6914be7708bfa36498d96d96f1b1d4ca065cd914c7";
+const verifiedTrackPaths = {"words:0:0":["ppt/media/media65.wav","ppt/media/media66.wav"],"words:0:1":["ppt/media/media67.wav","ppt/media/media68.wav"],"words:0:2":["ppt/media/media69.wav","ppt/media/media70.wav"],"words:0:3":["ppt/media/media71.wav","ppt/media/media72.wav"],"words:0:4":["ppt/media/media73.wav","ppt/media/media74.wav"],"words:0:5":["ppt/media/media75.wav","ppt/media/media76.wav"],"words:1:0":["ppt/media/media77.wav","ppt/media/media78.wav"],"words:1:1":["ppt/media/media79.wav","ppt/media/media80.wav"],"words:1:2":["ppt/media/media81.wav","ppt/media/media82.wav"],"words:1:3":["ppt/media/media83.wav","ppt/media/media84.wav"],"words:1:4":["ppt/media/media85.wav","ppt/media/media86.wav"],"words:1:5":["ppt/media/media87.wav","ppt/media/media88.wav"],"words:2:0":["ppt/media/media112.wav","ppt/media/media89.wav"],"words:2:1":["ppt/media/media90.wav","ppt/media/media91.wav"],"words:2:2":["ppt/media/media92.wav","ppt/media/media93.wav"],"words:2:3":["ppt/media/media94.wav","ppt/media/media95.wav"],"words:2:4":["ppt/media/media96.wav","ppt/media/media97.wav"],"words:2:5":["ppt/media/media98.wav","ppt/media/media99.wav"],"words:3:0":["ppt/media/media100.wav","ppt/media/media101.wav"],"words:3:1":["ppt/media/media102.wav","ppt/media/media103.wav"],"words:3:2":["ppt/media/media104.wav","ppt/media/media105.wav"],"words:3:3":["ppt/media/media106.wav","ppt/media/media107.wav"],"words:3:4":["ppt/media/media108.wav","ppt/media/media109.wav"],"words:3:5":["ppt/media/media110.wav","ppt/media/media111.wav"],"fv:0:0":["ppt/media/media113.wav","ppt/media/media114.wav"],"fv:0:1":["ppt/media/media118.wav","ppt/media/media117.wav"],"fv:0:2":["ppt/media/media116.wav","ppt/media/media115.wav"],"fv:1:0":["ppt/media/media119.wav","ppt/media/media120.wav"],"fv:1:1":["ppt/media/media121.wav","ppt/media/media122.wav"],"fv:1:2":["ppt/media/media123.wav","ppt/media/media124.wav"],"fv:2:0":["ppt/media/media127.wav","ppt/media/media128.wav"],"fv:2:1":["ppt/media/media125.wav","ppt/media/media126.wav"],"fv:2:2":["ppt/media/media129.wav","ppt/media/media130.wav"],"fv:3:0":["ppt/media/media131.wav","ppt/media/media132.wav"],"fv:3:1":["ppt/media/media133.wav","ppt/media/media134.wav"],"fv:3:2":["ppt/media/media135.wav","ppt/media/media136.wav"],"sentences:0:0":["ppt/media/media137.wav","ppt/media/media142.wav"],"sentences:0:1":["ppt/media/media147.wav","ppt/media/media138.wav"],"sentences:0:2":["ppt/media/media145.wav","ppt/media/media146.wav"],"sentences:1:0":["ppt/media/media148.wav","ppt/media/media139.wav"],"sentences:1:1":["ppt/media/media140.wav","ppt/media/media141.wav"],"sentences:1:2":["ppt/media/media143.wav","ppt/media/media144.wav"],"sentences:2:0":["ppt/media/media149.wav","ppt/media/media150.wav"],"sentences:2:1":["ppt/media/media151.wav","ppt/media/media152.wav"],"sentences:2:2":["ppt/media/media153.wav","ppt/media/media154.wav"],"sentences:3:0":["ppt/media/media155.wav","ppt/media/media156.wav"],"sentences:3:1":["ppt/media/media157.wav","ppt/media/media158.wav"],"sentences:3:2":["ppt/media/media159.wav","ppt/media/media160.wav"],"tts:0:0":["ppt/media/media1.wav","ppt/media/media4.wav","ppt/media/media2.wav","ppt/media/media3.wav"],"tts:0:1":["ppt/media/media33.wav","ppt/media/media34.wav","ppt/media/media35.wav","ppt/media/media36.wav"],"tts:1:0":["ppt/media/media5.wav","ppt/media/media8.wav","ppt/media/media6.wav","ppt/media/media7.wav"],"tts:1:1":["ppt/media/media37.wav","ppt/media/media38.wav","ppt/media/media39.wav","ppt/media/media40.wav"],"tts:2:0":["ppt/media/media9.wav","ppt/media/media12.wav","ppt/media/media10.wav","ppt/media/media11.wav"],"tts:2:1":["ppt/media/media41.wav","ppt/media/media42.wav","ppt/media/media43.wav","ppt/media/media44.wav"],"tts:3:0":["ppt/media/media13.wav","ppt/media/media16.wav","ppt/media/media15.wav","ppt/media/media14.wav"],"tts:3:1":["ppt/media/media45.wav","ppt/media/media46.wav","ppt/media/media47.wav","ppt/media/media48.wav"],"tts:4:0":["ppt/media/media19.wav","ppt/media/media20.wav","ppt/media/media18.wav","ppt/media/media17.wav"],"tts:4:1":["ppt/media/media49.wav","ppt/media/media50.wav","ppt/media/media51.wav","ppt/media/media52.wav"],"tts:5:0":["ppt/media/media21.wav","ppt/media/media24.wav","ppt/media/media23.wav","ppt/media/media22.wav"],"tts:5:1":["ppt/media/media53.wav","ppt/media/media54.wav","ppt/media/media55.wav","ppt/media/media56.wav"],"tts:6:0":["ppt/media/media25.wav","ppt/media/media28.wav","ppt/media/media26.wav","ppt/media/media27.wav"],"tts:6:1":["ppt/media/media57.wav","ppt/media/media58.wav","ppt/media/media59.wav","ppt/media/media60.wav"],"tts:7:0":["ppt/media/media29.wav","ppt/media/media32.wav","ppt/media/media30.wav","ppt/media/media31.wav"],"tts:7:1":["ppt/media/media61.wav","ppt/media/media62.wav","ppt/media/media63.wav","ppt/media/media64.wav"]};
+const mimeTypes = {wav:'audio/wav', mp3:'audio/mpeg', m4a:'audio/mp4', mp4:'audio/mp4', aac:'audio/aac', ogg:'audio/ogg', flac:'audio/flac', webm:'audio/webm', wma:'audio/x-ms-wma'};
+let importedUrls = [];
+
+function xmlParts(node, name) {
+  return node ? [...node.getElementsByTagNameNS('*', name)] : [];
+}
+
+function parseXml(bytes) {
+  const xml = new DOMParser().parseFromString(new TextDecoder().decode(bytes), 'application/xml');
+  if (xmlParts(xml, 'parsererror').length) throw new Error('Invalid presentation XML.');
+  return xml;
+}
+
+async function readArchive(file) {
+  const buffer = await file.arrayBuffer();
+  const view = new DataView(buffer);
+  const bytes = new Uint8Array(buffer);
+  const short = offset => view.getUint16(offset, true);
+  const long = offset => view.getUint32(offset, true);
+  let end = buffer.byteLength - 22;
+  const searchLimit = Math.max(0, end - 65535);
+  while (end >= searchLimit && (long(end) !== 0x06054b50 || end + 22 + short(end + 20) !== bytes.length)) end--;
+  if (end < searchLimit) throw new Error('Choose the original PowerPoint (.pptx) file.');
+  const entries = new Map();
+  let offset = long(end + 16);
+  for (let index = 0; index < short(end + 10); index++) {
+    if (long(offset) !== 0x02014b50) throw new Error('The presentation archive is damaged.');
+    const length = short(offset + 28);
+    const name = new TextDecoder().decode(bytes.subarray(offset + 46, offset + 46 + length));
+    entries.set(name, {method: short(offset + 10), size: long(offset + 20), expanded: long(offset + 24), position: long(offset + 42)});
+    offset += 46 + length + short(offset + 30) + short(offset + 32);
+  }
+  return {
+    has: name => entries.has(name),
+    async read(name) {
+      const entry = entries.get(name);
+      if (!entry || long(entry.position) !== 0x04034b50 || entry.expanded > 80_000_000) throw new Error('A presentation part could not be read.');
+      const start = entry.position + 30 + short(entry.position + 26) + short(entry.position + 28);
+      if (start + entry.size > bytes.length) throw new Error('The presentation archive is damaged.');
+      const compressed = bytes.subarray(start, start + entry.size);
+      if (entry.method === 0) return compressed;
+      if (entry.method !== 8) throw new Error('This presentation uses an unsupported compression method.');
+      const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      const expanded = new Uint8Array(await new Response(stream).arrayBuffer());
+      if (expanded.length !== entry.expanded) throw new Error('A presentation part is incomplete.');
+      return expanded;
+    }
+  };
+}
+
+function bounds(transform) {
+  const [offset] = xmlParts(transform, 'off');
+  const [extent] = xmlParts(transform, 'ext');
+  const [childrenOffset] = xmlParts(transform, 'chOff');
+  const [childrenExtent] = xmlParts(transform, 'chExt');
+  const number = (node, name) => Number(node?.getAttribute(name));
+  return {
+    x: number(offset, 'x'), y: number(offset, 'y'), w: number(extent, 'cx'), h: number(extent, 'cy'),
+    innerX: number(childrenOffset, 'x'), innerY: number(childrenOffset, 'y'),
+    innerW: number(childrenExtent, 'cx'), innerH: number(childrenExtent, 'cy'),
+  };
+}
+
+function midpoint(shape) {
+  const transform = [...shape.children].find(child => child.localName === 'spPr')?.firstElementChild;
+  if (transform?.localName !== 'xfrm') return null;
+  const rectangle = bounds(transform);
+  let x = rectangle.x + rectangle.w / 2;
+  let y = rectangle.y + rectangle.h / 2;
+  for (let parent = shape.parentElement; parent; parent = parent.parentElement) {
+    if (parent.localName !== 'grpSp') continue;
+    const groupTransform = [...parent.children].find(child => child.localName === 'grpSpPr')?.firstElementChild;
+    if (!groupTransform) continue;
+    const group = bounds(groupTransform);
+    if (group.innerW && group.innerH) {
+      x = group.x + (x - group.innerX) * group.w / group.innerW;
+      y = group.y + (y - group.innerY) * group.h / group.innerH;
+    }
+  }
+  return {x,y};
+}
+
+async function readSlide(zip, number) {
+  const slidePath = 'ppt/slides/slide' + number + '.xml';
+  const relPath = 'ppt/slides/_rels/slide' + number + '.xml.rels';
+  if (!zip.has(slidePath) || !zip.has(relPath)) return null;
+  const slide = parseXml(await zip.read(slidePath));
+  const relations = parseXml(await zip.read(relPath));
+  const targets = new Map();
+  for (const relation of xmlParts(relations, 'Relationship')) {
+    if (relation.getAttribute('TargetMode') === 'External') continue;
+    const target = relation.getAttribute('Target');
+    if (!target) continue;
+    const path = new URL(target, 'https://pptx.invalid/' + slidePath).pathname.slice(1);
+    const extension = path.split('.').pop().toLowerCase();
+    if (path.startsWith('ppt/media/') && mimeTypes[extension] && zip.has(path)) {
+      targets.set(relation.getAttribute('Id'), {path, mime: mimeTypes[extension]});
+    }
+  }
+  const media = [];
+  for (const shape of [...xmlParts(slide, 'pic'), ...xmlParts(slide, 'sp')]) {
+    const references = [...xmlParts(shape, 'media'), ...xmlParts(shape, 'audioFile'), ...xmlParts(shape, 'videoFile')];
+    const clip = references.map(node => targets.get(node.getAttributeNS(relationNamespace, 'embed') || node.getAttributeNS(relationNamespace, 'link'))).find(Boolean);
+    const point = midpoint(shape);
+    if (clip && point) media.push({...clip, ...point});
+  }
+  const table = xmlParts(slide, 'tbl')[0];
+  if (!table) return {media, rows: []};
+  let frame = table.parentElement;
+  while (frame && frame.localName !== 'graphicFrame') frame = frame.parentElement;
+  const rectangle = bounds(frame && [...frame.children].find(child => child.localName === 'xfrm'));
+  const columns = xmlParts(table, 'gridCol').map(column => Number(column.getAttribute('w')));
+  let y = rectangle.y;
+  const rows = xmlParts(table, 'tr').map(row => {
+    const h = Number(row.getAttribute('h'));
+    let x = rectangle.x;
+    const cells = [...row.children].filter(child => child.localName === 'tc').map((cell, index) => {
+      const w = columns[index];
+      const text = xmlParts(cell, 't').map(part => part.textContent).join('');
+      const area = {x, y, w, h, text};
+      x += w;
+      return area;
+    });
+    y += h;
+    return cells;
+  });
+  return {media, rows};
+}
+
+function normalized(text) {
+  return text.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function locateClip(slide, cell) {
+  if (!cell) return null;
+  const candidates = slide.media.filter(clip =>
+    clip.x >= cell.x && clip.x < cell.x + cell.w && clip.y >= cell.y && clip.y < cell.y + cell.h);
+  return candidates.length === 1 ? candidates[0] : null;
+}
+
+function matchSample(dataset, slide, sample, groupIndex, sampleIndex) {
+  const {rows} = slide;
+  let cells;
+  let names;
+  if (dataset.id === 'words') {
+    const wordRows = rows.map((row, index) => ({row, index})).filter(({row}) => row.some(cell => normalized(cell.text) === 'text'));
+    const layout = wordRows[groupIndex];
+    if (!layout) return [];
+    const column = layout.row.findIndex(cell => normalized(cell.text) === normalized(sample.text));
+    cells = [rows[layout.index + 1]?.[column], rows[layout.index + 2]?.[column]];
+    names = ['Original', 'FixVoice'];
+  } else if (dataset.id === 'tts') {
+    const headerIndex = rows.findIndex(row => row.some(cell => normalized(cell.text) === 'torgo prompt'));
+    if (headerIndex === -1) return [];
+    const header = rows[headerIndex];
+    const row = rows.slice(headerIndex + 1).find(cells => cells.some(cell => normalized(cell.text) === normalized(dataset.groups[groupIndex].label)));
+    names = ['TORGO prompt', 'Spark-TTS', 'CosyVoice', 'CosyVoice2'];
+    cells = names.map(name => row?.[header.findIndex(cell => normalized(cell.text) === normalized(name))]);
+  } else {
+    const row = rows.find(cells => cells.some(cell => normalized(cell.text) === normalized(sample.text)));
+    const header = rows.find(cells => cells.some(cell => normalized(cell.text) === 'original'));
+    if (!header) return [];
+    names = ['Original', 'FixVoice'];
+    cells = names.map(name => row?.[header.findIndex(cell => normalized(cell.text) === normalized(name))]);
+  }
+  const clips = cells.map(cell => locateClip(slide, cell));
+  if (clips.every(Boolean)) return clips.map((clip, index) => ({...clip, name: names[index]}));
+  const groupsOnSlide = dataset.groups.flatMap((group, index) =>
+    group.samples.filter(item => item.slide === sample.slide).map(item => ({item, index})));
+  const samplePosition = groupsOnSlide.findIndex(({item, index}) => item === sample && index === groupIndex);
+  if (slide.media.length !== groupsOnSlide.length * names.length || samplePosition < 0) return [];
+  if (dataset.id === 'words') {
+    const ordered = [...slide.media].sort((a,b) => a.y - b.y);
+    const rowSize = dataset.groups[groupIndex].samples.length;
+    return names.map((name, index) => {
+      const start = (groupIndex * names.length + index) * rowSize;
+      const clip = ordered.slice(start, start + rowSize).sort((a,b) => a.x - b.x)[sampleIndex];
+      return {...clip, name};
+    });
+  }
+  const ordered = [...slide.media].sort((a,b) => a.y - b.y);
+  const start = samplePosition * names.length;
+  return ordered.slice(start, start + names.length).sort((a,b) => a.x - b.x).map((clip,index) => ({...clip, name:names[index]}));
+}
+
+input.addEventListener('change', async () => {
+  const file = input.files[0];
+  if (!file) return;
+  input.disabled = true;
+  importStatus.textContent = 'Reading embedded audio…';
+  const urls = new Map();
+  try {
+    if (file.size > 150_000_000) throw new Error('The PowerPoint file is too large for local import.');
+    const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer())), byte => byte.toString(16).padStart(2, '0')).join('');
+    if (digest !== verifiedDeckHash) throw new Error('Choose the original AAAI-FixVoice-Demo.pptx used to build this demo. A modified deck is not supported by this verified track map.');
+    const archive = await readArchive(file);
+    const matches = new Map();
+    for (const dataset of datasets) {
+      for (const [groupIndex, group] of dataset.groups.entries()) {
+        for (const [sampleIndex, sample] of group.samples.entries()) {
+          const paths = verifiedTrackPaths[dataset.id + ':' + groupIndex + ':' + sampleIndex];
+          const names = dataset.id === 'tts' ? ['TORGO prompt', 'Spark-TTS', 'CosyVoice', 'CosyVoice2'] : ['Original', 'FixVoice'];
+          if (!paths || paths.length !== names.length || !paths.every(path => archive.has(path))) throw new Error('A required embedded track is missing.');
+          const clips = paths.map((path, index) => ({path, name: names[index], mime: 'audio/wav'}));
+          const linked = [];
+          for (const clip of clips) {
+            if (!urls.has(clip.path)) {
+              const bytes = await archive.read(clip.path);
+              urls.set(clip.path, URL.createObjectURL(new Blob([bytes], {type: clip.mime})));
+            }
+            const detail = {Original: dataset.source, FixVoice:'Reconstructed speech', 'TORGO prompt':'Real TORGO recording'}[clip.name] || 'Synthetic output';
+            linked.push({name:clip.name, detail, src:urls.get(clip.path)});
+          }
+          matches.set(sample, linked);
+        }
+      }
+    }
+    if (!matches.size) throw new Error('No audio could be matched. Choose the original AAAI-FixVoice-Demo.pptx with embedded audio.');
+    for (const dataset of datasets) for (const group of dataset.groups) for (const sample of group.samples) sample.tracks = matches.get(sample) || [];
+    const previousUrls = importedUrls;
+    importedUrls = [...urls.values()];
+    showSample();
+    for (const url of previousUrls) URL.revokeObjectURL(url);
+    const total = datasets.reduce((count, dataset) => count + dataset.groups.reduce((sum, group) => sum + group.samples.length, 0), 0);
+    importStatus.textContent = 'Audio loaded for ' + matches.size + ' of ' + total + ' examples.';
+  } catch (error) {
+    for (const url of urls.values()) URL.revokeObjectURL(url);
+    importStatus.textContent = error.message || 'The presentation could not be imported.';
+  } finally {
+    input.disabled = false;
+    input.value = '';
+  }
+});
+
+selectDataset(0);
+</script>
+</body>
+</html>
